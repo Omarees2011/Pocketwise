@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Pocketwise — Personal Finance</title>
+    <meta name="description" content="Minimalist personal finance prototype for managing income, expenses, budgets, savings goals, and insights in SAR." />
+    <meta property="og:title" content="Pocketwise — Personal Finance" />
+    <meta property="og:description" content="Minimalist personal finance prototype for managing income, expenses, budgets, savings goals, and insights in SAR." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      try {
+        const _fetch = window.fetch;
+        let _customFetch = _fetch;
+        if (_fetch) {
+          Object.defineProperty(window, 'fetch', {
+            configurable: true,
+            get() { return _customFetch; },
+            set(v) { _customFetch = v; }
+          });
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

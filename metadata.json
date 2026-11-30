@@ -1,0 +1,6 @@
+{
+  "name": "Pocketwise",
+  "description": "Minimalist personal finance prototype for managing income, expenses, budgets, savings goals, and insights in SAR.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

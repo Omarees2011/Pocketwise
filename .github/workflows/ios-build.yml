@@ -1,0 +1,106 @@
+name: Pocketwise iOS Build (Unsigned Archive + IPA)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/ios-build.yml'
+
+jobs:
+  test-and-lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: Verify no secrets or .env files in mobile sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          if find . -maxdepth 4 -path ./node_modules -prune -o \( -name '.env' -o -name '.env.*' ! -name '.env.example' -o -name '*.p12' -o -name '*.mobileprovision' -o -name 'GoogleService-Info.plist' \) -print | grep -q .; then
+            echo "Unexpected secret or environment file found in mobile/" >&2
+            exit 1
+          fi
+          if grep -rnE "AIza[0-9A-Za-z_-]{20,}|sk-[0-9A-Za-z_-]{20,}|ghp_[0-9A-Za-z]{20,}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY" app src --exclude-dir=node_modules; then
+            echo "Potential hardcoded secret detected in mobile sources" >&2
+            exit 1
+          fi
+      - run: npm test
+      - run: npm run lint
+
+  build-ios-ipa:
+    needs: test-and-lint
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Generate native iOS Xcode project (standalone, no Expo Go)
+        env:
+          CI: '1'
+        run: npx expo prebuild --platform ios --clean
+
+      - name: Install CocoaPods dependencies
+        working-directory: mobile/ios
+        run: pod install --repo-update
+
+      - name: Build unsigned iOS Release Archive (xcodebuild)
+        working-directory: mobile/ios
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -workspace Pocketwise.xcworkspace \
+            -scheme Pocketwise \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Pocketwise.xcarchive \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package unsigned IPA artifact for re-signing (AltStore / Sideloadly / Xcode)
+        working-directory: mobile/ios
+        run: |
+          set -euo pipefail
+          APP_BUNDLE="build/Pocketwise.xcarchive/Products/Applications/Pocketwise.app"
+          if [ ! -d "$APP_BUNDLE" ]; then
+            echo "Expected app bundle not found at $APP_BUNDLE" >&2
+            exit 1
+          fi
+          if find "$APP_BUNDLE" \( -name '.env*' -o -name '*.p12' -o -name 'GoogleService-Info.plist' \) | grep -q .; then
+            echo "Unexpected secret or environment file bundled in Pocketwise.app" >&2
+            exit 1
+          fi
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_BUNDLE" build/ipa/Payload/
+          cd build/ipa
+          zip -r ../Pocketwise-unsigned.ipa Payload
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pocketwise-unsigned-ipa
+          path: mobile/ios/build/Pocketwise-unsigned.ipa
+          retention-days: 14

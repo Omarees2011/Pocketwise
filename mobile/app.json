@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "Pocketwise",
+    "slug": "pocketwise",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "pocketwise",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F6F7F6"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.pocketwise.finance",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Pocketwise uses the camera to capture receipt photos for expense entry.",
+        "NSPhotoLibraryUsageDescription": "Pocketwise accesses your photo library so you can import existing receipt images.",
+        "NSFaceIDUsageDescription": "Pocketwise uses Face ID to protect access to your local financial records.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false,
+          "faceIDPermission": "Pocketwise uses Face ID to unlock your protected credentials."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Pocketwise uses Face ID to protect access to your financial ledger."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Pocketwise uses the camera to scan receipts."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pocketwise lets you import receipt photos from your library."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#168049"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
