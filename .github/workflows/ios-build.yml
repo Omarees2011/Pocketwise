@@ -67,6 +67,7 @@ jobs:
       - name: Generate native iOS Xcode project (standalone, no Expo Go)
         env:
           CI: '1'
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
         run: npx expo prebuild --platform ios --clean
 
       - name: Install CocoaPods dependencies
