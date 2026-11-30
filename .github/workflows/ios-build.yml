@@ -53,6 +53,15 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
 
       - name: Install JavaScript dependencies
+            - name: Verify backend URL
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+        run: |
+          if [ -z "$EXPO_PUBLIC_API_URL" ]; then
+            echo "EXPO_PUBLIC_API_URL is missing"
+            exit 1
+          fi
+          echo "Backend URL configured"
         run: npm ci
 
       - name: Generate native iOS Xcode project (standalone, no Expo Go)
